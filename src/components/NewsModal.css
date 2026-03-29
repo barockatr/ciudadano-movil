@@ -54,11 +54,12 @@
 
 .news-modal-close {
     position: absolute;
-    top: 1rem;
-    right: 1rem;
+    top: calc(1rem + var(--safe-area-top));
+    right: 1.25rem;
     z-index: 10;
     background: rgba(15, 23, 42, 0.45);
-    backdrop-filter: blur(6px);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     color: white;
     border: 1px solid rgba(255, 255, 255, 0.2);
     border-radius: 50%;
@@ -124,7 +125,13 @@
 
 /* Cuerpo */
 .news-modal-body {
-    padding: 1.75rem;
+    padding: 1.75rem 1.5rem calc(1.75rem + var(--safe-area-bottom));
+}
+
+@media (min-width: 640px) {
+    .news-modal-body {
+        padding: 2.25rem;
+    }
 }
 
 .news-modal-meta {
@@ -194,10 +201,11 @@
     align-items: center;
     gap: 0.4rem;
     font-size: 0.82rem;
-    font-weight: 600;
+    font-weight: 700;
     color: #2563eb;
     text-decoration: none;
-    padding: 0.45rem 0.9rem;
+    padding: 0.75rem 1.25rem;
+    min-height: 44px;
     border-radius: 99px;
     border: 1px solid rgba(37, 99, 235, 0.25);
     background: rgba(37, 99, 235, 0.05);
@@ -213,9 +221,10 @@
     background: #0f172a;
     color: white;
     border: none;
-    padding: 0.5rem 1.25rem;
+    padding: 0.75rem 1.5rem;
+    min-height: 44px;
     border-radius: 99px;
-    font-weight: 600;
+    font-weight: 700;
     font-size: 0.85rem;
     cursor: pointer;
     transition: background 0.2s;

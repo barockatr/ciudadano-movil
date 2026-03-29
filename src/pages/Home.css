@@ -1,16 +1,29 @@
 .page-home {
-    padding-bottom: 2rem;
+    padding-bottom: calc(2rem + var(--safe-area-bottom));
 }
 
 .hero {
-    padding: 1rem 1.25rem 0.75rem;
+    padding: calc(3rem + var(--safe-area-top)) 1.25rem 2rem;
     display: flex;
     align-items: center;
     justify-content: center;
+    background: linear-gradient(160deg, #ffffff 0%, #eff6ff 55%, #eef2ff 100%);
 }
 
 .hero .container {
     text-align: center;
+    max-width: 100%;
+    margin: 0 auto;
+}
+
+
+@media (min-width: 768px) {
+    .hero {
+        padding: 5rem 2rem 4rem;
+    }
+    .hero .container {
+        max-width: 1200px;
+    }
 }
 
 .search-container {
@@ -83,6 +96,10 @@
 /* ==========================================
    SERVICIOS DESTACADOS — Carrusel Scroll-Snap
    ========================================== */
+.hero-slider-section {
+    margin-bottom: 2.5rem;
+}
+
 .services-section {
     padding-top: 4rem;
     padding-bottom: 6rem;
@@ -132,37 +149,22 @@
 /* --- El Track del Carrusel --- */
 .services-carousel {
     display: flex;
-    gap: 1.25rem;
+    gap: 1rem; /* gap-4 */
     overflow-x: auto;
     scroll-snap-type: x mandatory;
+    scroll-padding: 1rem;
     -webkit-overflow-scrolling: touch;
-    /* Scroll suave iOS */
-
-    /* 1. Desbordamiento Edge-to-Edge IZQUIERDA Y DERECHA */
-    margin-right: calc(-50vw + 50%);
-    margin-left: calc(-50vw + 50%);
-
-    /* 2. Truco de Alineación:
-       Padding izquierdo = Mitad del espacio sobrante + Padding base + compensación por scrollbar invisible */
-    padding: 0.5rem calc(50vw - 50% + 2rem) 1.5rem calc((100vw - 1200px) / 2 + 1.25rem);
-
-    /* 3. Máscara de Fusión (Bilateral) */
-    -webkit-mask-image: linear-gradient(to right,
-            transparent 0%,
-            black calc((100vw - 1200px) / 2 + 1rem),
-            black 85%,
-            transparent 100%);
-    mask-image: linear-gradient(to right,
-            transparent 0%,
-            black calc((100vw - 1200px) / 2 + 1rem),
-            black 85%,
-            transparent 100%);
-
+    padding: 1rem 1rem 2.5rem; /* px-4 en móvil para el 'asomo' */
     scrollbar-width: none;
-    /* Firefox — ocultar scrollbar */
-    -ms-overflow-style: none;
     cursor: grab;
 }
+
+@media (min-width: 768px) {
+    .services-carousel {
+        padding: 1rem 2rem 2.5rem; /* md:px-8 */
+    }
+}
+
 
 .services-carousel::-webkit-scrollbar {
     display: none;
@@ -175,19 +177,25 @@
 
 /* --- Cada Tarjeta del Carrusel --- */
 .service-card {
-    /* Tamaño fijo para todas las tarjetas */
-    flex: 0 0 260px;
-    scroll-snap-align: start;
+    /* Centrado dinámico con asomo: cada tarjeta ocupa el 80% al 85% del ancho */
+    flex: 0 0 calc(85vw - 2rem);
+    scroll-snap-align: center;
 
     background: white;
-    border-radius: 1.1rem;
-    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.07), 0 1px 3px rgba(0, 0, 0, 0.04);
-    border: 1px solid rgba(226, 232, 240, 0.7);
+    border-radius: 1.25rem;
+    box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+    border: 1px solid rgba(226, 232, 240, 0.8);
     overflow: hidden;
-    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1),
-        box-shadow 0.25s ease;
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
     display: flex;
     flex-direction: column;
+}
+
+@media (min-width: 768px) {
+    .service-card {
+        flex: 0 0 280px;
+        scroll-snap-align: start;
+    }
 }
 
 .service-card:hover {
@@ -243,19 +251,19 @@
 }
 
 .service-card-body h3 {
-    font-size: 1rem;
+    font-size: 1.1rem; /* Escalado un poco más grande */
     font-weight: 700;
     color: var(--color-primary, #0f172a);
-    margin-bottom: 0.4rem;
+    margin-bottom: 0.5rem;
     line-height: 1.3;
 }
 
 .service-card-body p {
-    font-size: 0.82rem;
+    font-size: 0.875rem; /* Ajustado de 0.82rem */
     color: #64748b;
-    line-height: 1.5;
+    line-height: 1.6;
     flex: 1;
-    margin-bottom: 0.875rem;
+    margin-bottom: 1.25rem;
     /* Clamp a 2 líneas */
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -266,21 +274,27 @@
 
 .service-card-btn {
     align-self: flex-start;
-    font-size: 0.8rem;
+    font-size: 0.85rem;
     font-weight: 700;
     color: var(--color-accent, #3b82f6);
     background: rgba(59, 130, 246, 0.07);
-    border: none;
-    border-radius: 6px;
-    padding: 0.35rem 0.7rem;
+    border: 1px solid rgba(59, 130, 246, 0.15);
+    border-radius: 99px; /* Más moderno (Pill) */
+    padding: 0 1.25rem;
+    min-height: 44px; /* Hit area de 44px garantizado */
+    display: flex;
+    align-items: center;
+    justify-content: center;
     cursor: pointer;
-    transition: background 0.18s, color 0.18s;
+    transition: all 0.2s ease;
     font-family: inherit;
 }
 
 .service-card-btn:hover {
-    background: rgba(59, 130, 246, 0.14);
-    color: var(--color-accent-dark, #2563eb);
+    background: var(--color-accent, #3b82f6);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25);
 }
 
 /* ==========================================
@@ -297,15 +311,24 @@
     }
 
     .hero {
-        padding: 3rem 1rem;
+        padding: 3.5rem 1.25rem;
     }
 
-    .service-card {
-        flex: 0 0 220px;
-        /* Un poco más pequeño en mobile */
+    /* Reducción de márgenes excesivos para móviles */
+    .hero-slider-section {
+        margin-bottom: 1.5rem;
     }
 
-    .service-card-img-wrapper {
-        height: 130px;
+    .services-section {
+        padding-top: 1.5rem;
+        padding-bottom: 4rem;
     }
-}
+
+    .section-header-row {
+        margin-bottom: 2rem;
+    }
+
+    .section-title-inline {
+        font-size: 1.35rem;
+    }
+}

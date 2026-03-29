@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react';
 import { Calendar, ArrowRight, Loader2, AlertCircle, RefreshCw } from 'lucide-react';
+import { CapacitorHttp } from '@capacitor/core';
 import NewsModal from '../components/NewsModal';
 import './Noticias.css';
 
 const GNEWS_API_KEY = import.meta.env.VITE_GNEWS_API_KEY;
-const GNEWS_URL = `/api/news`;
+// Petición directa a GNews (Frontend-only con CapacitorHttp para bypass de CORS)
+const GNEWS_URL = `https://gnews.io/api/v4/top-headlines?country=mx&lang=es&max=9&token=${GNEWS_API_KEY}`;
 
 // Mapea categorías de GNews al estilo de tu app
 const mapCategory = (topic) => {
@@ -28,10 +30,20 @@ export default function Noticias() {
     const fetchNews = async () => {
         setStatus('loading');
         try {
-            const res = await fetch(GNEWS_URL);
-            const data = await res.json();
-            console.log('API response:', data); // 👈 temporal para debug
-            if (!res.ok || !data.articles) throw new Error(data.error || 'API error');
+            // CapacitorHttp realiza peticiones nativas (bypass CORS)
+            const options = {
+                url: GNEWS_URL,
+                headers: { 'Content-Type': 'application/json' },
+            };
+
+            const response = await CapacitorHttp.get(options);
+            const data = response.data;
+
+            console.log('Capacitor API response:', data); 
+            
+            if (response.status !== 200 || !data.articles) {
+                throw new Error(data.errors?.[0] || 'API error');
+            }
 
             // Mapear respuesta de GNews al formato que espera tu app
             const mapped = data.articles.map((article, i) => ({
@@ -40,7 +52,7 @@ export default function Noticias() {
                 summary: article.description || '',
                 body: article.content || article.description || '',
                 date: article.publishedAt,
-                category: mapCategory(article.source?.name || ''),
+                category: mapCategory(article.source?.name?.toLowerCase() || ''),
                 image: article.image || null,
                 url: article.url,
                 source: article.source?.name || 'Portal Ciudadano Digital',
@@ -49,7 +61,7 @@ export default function Noticias() {
             setNews(mapped);
             setStatus('success');
         } catch (err) {
-            console.error(err);
+            console.error('Error fetching news:', err);
             setStatus('error');
         }
     };

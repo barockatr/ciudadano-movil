@@ -10,6 +10,7 @@
     top: 0;
     z-index: 100;
     transition: box-shadow 0.3s ease;
+    padding-top: var(--safe-area-top); /* Soporte para Notch/Status Bar */
 }
 
 .navbar:hover {
@@ -22,13 +23,18 @@
     align-items: center;
     height: 4.25rem;
     position: relative;
-    padding: 0 2rem;
-    /* ← más aire lateral */
+    padding: 0 1rem;
     max-width: 1400px;
-    /* ← más ancho que el container general */
     margin: 0 auto;
     width: 100%;
 }
+
+@media (min-width: 768px) {
+    .nav-container {
+        padding: 0 2rem;
+    }
+}
+
 
 /* --- Logo --- */
 .logo {

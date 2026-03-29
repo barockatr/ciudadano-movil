@@ -35,30 +35,33 @@ export default function Home() {
 
     // 2. El Motor — arranca al montar, se limpia al desmontar
     useEffect(() => {
-        const CARD_WIDTH = 260;  // px — debe coincidir con flex-basis en CSS
-        const GAP = 20;   // px — gap del carrusel
-        const STEP = CARD_WIDTH + GAP;
-        const INTERVAL = 3000; // ms — avanza cada 3 segundos
+        const INTERVAL = 3500; // ms — un poco más lento para lectura
 
         const timer = setInterval(() => {
             const el = carouselRef.current;
-            if (!el) return;
+            if (!el || !el.firstElementChild) return;
+
+            // Calculamos el ancho real de la tarjeta + gap dinámicamente
+            const card = el.firstElementChild;
+            const style = window.getComputedStyle(el);
+            const gap = parseInt(style.gap) || 0;
+            const step = card.offsetWidth + gap;
 
             // 3. Lógica de Movimiento y Rebobinado
-            const arrivedAtEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 1;
+            const arrivedAtEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 5;
 
             if (arrivedAtEnd) {
                 // Regresa al inicio con scroll suave
                 el.scrollTo({ left: 0, behavior: 'smooth' });
             } else {
                 // Avanza exactamente una tarjeta
-                el.scrollBy({ left: STEP, behavior: 'smooth' });
+                el.scrollBy({ left: step, behavior: 'smooth' });
             }
         }, INTERVAL);
 
-        // 4. Prevención de fugas de memoria — limpia el timer al desmontar
+        // 4. Prevención de fugas de memoria
         return () => clearInterval(timer);
-    }, []); // [] → se ejecuta solo una vez al montar
+    }, []); 
 
     const handleSliderAction = (tramiteId) => {
         const tramite = TRAMITES.find(t => t.id === tramiteId);
@@ -80,7 +83,7 @@ export default function Home() {
             </section>
 
             {/* 2. Sección Slider */}
-            <section className="container" style={{ marginBottom: '1.5rem' }}>
+            <section className="container hero-slider-section">
                 <h2 className="section-title">
                     Novedades y Destacados
                 </h2>
@@ -90,10 +93,10 @@ export default function Home() {
             </section>
 
             {/* 3. Servicios Destacados — Carrusel Auto-Scroll */}
-            <section className="container services-section">
-                <div className="section-header-row">
+            <section className="container services-section px-0 md:px-8">
+                <div className="section-header-row px-4 md:px-0">
                     <h2 className="section-title-inline">Servicios Destacados</h2>
-                    <button onClick={() => navigate('/tramites')} className="see-all-link">
+                    <button onClick={() => navigate('/tramites')} className="see-all-link active:scale-95 transition-transform hover:translate-x-1">
                         Ver todos →
                     </button>
                 </div>
